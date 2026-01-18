@@ -7,7 +7,7 @@ use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
 #[allow(unsafe_code)]
 pub fn position_traffic_lights(window: &Window, offset: Point) {
     use cocoa::appkit::{NSView, NSWindow, NSWindowButton};
-    use cocoa::foundation::NSRect;
+    use cocoa::foundation::{NSPoint, NSRect};
     use cocoa::base::id;
     use objc::{msg_send, sel, sel_impl};
 
@@ -42,7 +42,19 @@ pub fn position_traffic_lights(window: &Window, offset: Point) {
         for (i, button) in window_buttons.into_iter().enumerate() {
             let mut rect: NSRect = NSView::frame(button);
             rect.origin.x = offset.x as f64 + (i as f64 * space_between);
+            rect.origin.y = (title_bar_frame_height - rect.size.height) / 2.0 - NSView::frame(close.superview()).origin.y;
             button.setFrameOrigin(rect.origin);
+        }
+
+        // Fix content view frame if fullsize content view is enabled
+        let style_mask: usize = msg_send![ns_window, styleMask];
+        let full_size_content_view_mask = 1 << 15; // NSWindowStyleMaskFullSizeContentView
+
+        if (style_mask & full_size_content_view_mask) != 0 {
+            let content_view: id = ns_window.contentView();
+            let window_frame = NSView::frame(ns_window);
+            let new_content_frame = NSRect::new(NSPoint::new(0.0, 0.0), window_frame.size);
+            let _: () = msg_send![content_view, setFrame: new_content_frame];
         }
     }
 }

@@ -1,4 +1,4 @@
-use iced::widget::{button, column, container, mouse_area, row, text};
+use iced::widget::{button, column, container, mouse_area, row, text, Space};
 use iced::{window, Alignment, Element, Length, Point, Task, Theme};
 
 pub fn main() -> iced::Result {
@@ -21,15 +21,17 @@ impl App {
     fn new() -> (Self, Task<Message>) {
         let (id, open) = window::open(window::Settings {
             platform_specific: window::settings::PlatformSpecific {
-                traffic_light_offset: Some(Point::new(14.0, 10.0)),
-                ..Default::default()
+                traffic_light_offset: Some(Point::new(14.0, 44.0)),
+                title_hidden: true,
+                titlebar_transparent: true,
+                fullsize_content_view: true,
             },
             ..Default::default()
         });
 
         (
             Self { window_id: id },
-            open.discard().map(|_| Message::StartDrag).map(|_| Message::StartDrag),
+            open.map(|_| Message::StartDrag),
         )
     }
 
@@ -93,7 +95,7 @@ where
     Message: 'a + Clone,
 {
     let traffic_lights_spacer =
-        container(text("").size(0)).width(Length::Fixed(offset_x + 70.0)); // Approximate width of traffic lights
+        Space::new().width(Length::Fixed(offset_x + 70.0)); // Approximate width of traffic lights
 
     let content = row![
         traffic_lights_spacer,
@@ -102,12 +104,12 @@ where
             .width(Length::Fill)
             .center_x(Length::Fill), // Center title in remaining space
         // Add some right padding or controls if needed
-        container(text("").size(0)).width(Length::Fixed(offset_x + 70.0)), // Balance for centering
+        Space::new().width(Length::Fixed(offset_x + 70.0)), // Balance for centering
     ]
     .align_y(Alignment::Center)
     .padding([0, 10])
     .spacing(10)
-    .height(Length::Fixed(38.0));
+    .height(Length::Fixed(60.0));
 
     let background = container(content).style(|theme: &Theme| {
         let palette = theme.extended_palette();
