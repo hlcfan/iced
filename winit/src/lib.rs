@@ -28,6 +28,9 @@ pub use winit;
 
 pub mod clipboard;
 pub mod conversion;
+#[cfg(target_os = "macos")]
+/// macOS platform specific functionality.
+pub mod macos;
 
 mod error;
 mod proxy;
@@ -306,6 +309,9 @@ where
                                 #[cfg(target_arch = "wasm32")]
                                 let target = settings.platform_specific.target.clone();
 
+                                #[cfg(target_os = "macos")]
+                                let traffic_light_offset = settings.platform_specific.traffic_light_offset;
+
                                 let window_attributes = conversion::window_attributes(
                                     settings,
                                     &title,
@@ -386,6 +392,8 @@ where
                                         exit_on_close_request,
                                         make_visible: visible,
                                         on_open,
+                                        #[cfg(target_os = "macos")]
+                                        traffic_light_offset,
                                     },
                                 );
                             }
@@ -444,6 +452,8 @@ enum Event<Message: 'static> {
         exit_on_close_request: bool,
         make_visible: bool,
         on_open: oneshot::Sender<window::Id>,
+        #[cfg(target_os = "macos")]
+        traffic_light_offset: Option<Point>,
     },
     EventLoopAwakened(winit::event::Event<Message>),
     Exit,
@@ -548,6 +558,8 @@ async fn run_instance<P>(
                 exit_on_close_request,
                 make_visible,
                 on_open,
+                #[cfg(target_os = "macos")]
+                traffic_light_offset,
             } => {
                 if compositor.is_none() {
                     let (compositor_sender, compositor_receiver) = oneshot::channel();
@@ -630,6 +642,8 @@ async fn run_instance<P>(
                     compositor.as_mut().expect("Compositor must be initialized"),
                     exit_on_close_request,
                     system_theme,
+                    #[cfg(target_os = "macos")]
+                    traffic_light_offset,
                 );
 
                 window
@@ -1000,6 +1014,11 @@ async fn run_instance<P>(
                         match window_event {
                             winit::event::WindowEvent::Resized(_) => {
                                 window.raw.request_redraw();
+
+                                #[cfg(target_os = "macos")]
+                                if let Some(offset) = window.traffic_light_offset {
+                                    macos::position_traffic_lights(&window.raw, offset);
+                                }
                             }
                             winit::event::WindowEvent::ThemeChanged(theme) => {
                                 let mode = conversion::theme_mode(theme);

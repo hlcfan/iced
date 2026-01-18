@@ -54,6 +54,8 @@ where
         compositor: &mut C,
         exit_on_close_request: bool,
         system_theme: theme::Mode,
+        #[cfg(target_os = "macos")]
+        traffic_light_offset: Option<Point>,
     ) -> &mut Window<P, C> {
         let state = State::new(program, id, &window, system_theme);
         let surface_size = state.physical_size();
@@ -77,6 +79,8 @@ where
                 redraw_at: None,
                 preedit: None,
                 ime_state: None,
+                #[cfg(target_os = "macos")]
+                traffic_light_offset,
             },
         );
 
@@ -166,6 +170,8 @@ where
     pub redraw_at: Option<Instant>,
     preedit: Option<Preedit<P::Renderer>>,
     ime_state: Option<(Rectangle, input_method::Purpose)>,
+    #[cfg(target_os = "macos")]
+    pub traffic_light_offset: Option<Point>,
 }
 
 impl<P, C> Window<P, C>

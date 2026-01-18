@@ -1,0 +1,7 @@
+[package]
+name = "macos_traffic_lights"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+iced = { path = "../../", features = ["debug", "tokio"] }
