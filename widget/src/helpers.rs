@@ -20,6 +20,7 @@ use crate::slider::{self, Slider};
 use crate::text::{self, Text};
 use crate::text_editor::{self, TextEditor};
 use crate::text_input::{self, TextInput};
+use crate::title_bar::TitleBar;
 use crate::toggler::{self, Toggler};
 use crate::tooltip::{self, Tooltip};
 use crate::vertical_slider::{self, VerticalSlider};
@@ -2059,4 +2060,13 @@ where
     Renderer: core::Renderer,
 {
     Responsive::new(f)
+}
+
+/// Creates a new [`TitleBar`].
+pub fn title_bar<'a, Message, Theme, Renderer>() -> TitleBar<'a, Message, Theme, Renderer>
+where
+    Theme: container::Catalog + text::Catalog + 'a,
+    Renderer: core::Renderer + 'a,
+{
+    TitleBar::new()
 }

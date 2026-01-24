@@ -1,5 +1,5 @@
-use iced::widget::{button, column, container, mouse_area, row, text, Space};
-use iced::{window, Alignment, Element, Length, Point, Task, Theme};
+use iced::widget::{button, column, container, row, text, title_bar};
+use iced::{window, Element, Length, Point, Task, Theme};
 
 pub fn main() -> iced::Result {
     iced::daemon(App::new, App::update, App::view)
@@ -50,28 +50,31 @@ impl App {
     }
 
     fn view(&self, _window_id: window::Id) -> Element<Message> {
-        let title_bar = title_bar(
-            "My App",
-            14.0, // Should match x offset in window settings
-            row![
-                menu_button("File"),
-                menu_button("Edit"),
-                menu_button("View"),
-                menu_button("Window"),
-                menu_button("Help"),
-            ]
-            .spacing(5),
-            Message::StartDrag,
-        );
+        let title_bar = title_bar()
+            .height(100.0)
+            .traffic_light_offset_x(14.0)
+            .controls(
+                row![
+                    text("🚀").size(20),
+                    menu_button("File"),
+                    menu_button("Edit"),
+                    menu_button("View"),
+                    menu_button("Window"),
+                    menu_button("Help"),
+                ]
+                .spacing(5),
+            )
+            .on_drag(Message::StartDrag)
+            .style(|theme: &Theme| {
+                let palette = theme.extended_palette();
+                container::Style::default().background(palette.background.weak.color)
+            });
 
-        let content = container(
-            text("The traffic lights should be offset by (14, 10)")
-                .size(20),
-        )
-        .width(Length::Fill)
-        .height(Length::Fill)
-        .center_x(Length::Fill)
-        .center_y(Length::Fill);
+        let content = container(text("The traffic lights should be offset by (14, 44)").size(20))
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .center_x(Length::Fill)
+            .center_y(Length::Fill);
 
         column![title_bar, content].into()
     }
@@ -85,38 +88,3 @@ fn menu_button(label: &'static str) -> Element<Message> {
         .into()
 }
 
-fn title_bar<'a, Message>(
-    title: &'a str,
-    offset_x: f32,
-    controls: impl Into<Element<'a, Message>>,
-    on_drag: Message,
-) -> Element<'a, Message>
-where
-    Message: 'a + Clone,
-{
-    let traffic_lights_spacer =
-        Space::new().width(Length::Fixed(offset_x + 70.0)); // Approximate width of traffic lights
-
-    let content = row![
-        traffic_lights_spacer,
-        controls.into(),
-        container(text(title).size(13).style(text::secondary))
-            .width(Length::Fill)
-            .center_x(Length::Fill), // Center title in remaining space
-        // Add some right padding or controls if needed
-        Space::new().width(Length::Fixed(offset_x + 70.0)), // Balance for centering
-    ]
-    .align_y(Alignment::Center)
-    .padding([0, 10])
-    .spacing(10)
-    .height(Length::Fixed(60.0));
-
-    let background = container(content).style(|theme: &Theme| {
-        let palette = theme.extended_palette();
-        container::Style::default().background(palette.background.weak.color)
-    });
-
-    mouse_area(background)
-        .on_press(on_drag)
-        .into()
-}
