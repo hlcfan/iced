@@ -1,6 +1,10 @@
 use iced::widget::{button, column, container, row, text, title_bar};
 use iced::{window, Element, Length, Point, Task, Theme};
 
+const TITLE_BAR_HEIGHT: f32 = 80.0;
+const TRAFFIC_LIGHT_OFFSET_X: f32 = 14.0;
+const TRAFFIC_LIGHT_BUTTON_HEIGHT: f32 = 16.0;
+
 pub fn main() -> iced::Result {
     iced::daemon(App::new, App::update, App::view)
         .title(App::title)
@@ -21,7 +25,10 @@ impl App {
     fn new() -> (Self, Task<Message>) {
         let (id, open) = window::open(window::Settings {
             platform_specific: window::settings::PlatformSpecific {
-                traffic_light_offset: Some(Point::new(14.0, 44.0)),
+                traffic_light_offset: Some(Point::new(
+                    TRAFFIC_LIGHT_OFFSET_X,
+                    TITLE_BAR_HEIGHT - TRAFFIC_LIGHT_BUTTON_HEIGHT,
+                )),
                 title_hidden: true,
                 titlebar_transparent: true,
                 fullsize_content_view: true,
@@ -49,10 +56,10 @@ impl App {
         }
     }
 
-    fn view(&self, _window_id: window::Id) -> Element<Message> {
+    fn view(&self, _window_id: window::Id) -> Element<'_, Message> {
         let title_bar = title_bar()
-            .height(100.0)
-            .traffic_light_offset_x(14.0)
+            .height(TITLE_BAR_HEIGHT)
+            .traffic_light_offset_x(TRAFFIC_LIGHT_OFFSET_X)
             .controls(
                 row![
                     text("🚀").size(20),
@@ -70,7 +77,12 @@ impl App {
                 container::Style::default().background(palette.background.weak.color)
             });
 
-        let content = container(text("The traffic lights should be offset by (14, 44)").size(20))
+        let content = container(text(format!(
+            "The traffic lights should be offset by ({}, {})",
+            TRAFFIC_LIGHT_OFFSET_X,
+            TITLE_BAR_HEIGHT - TRAFFIC_LIGHT_BUTTON_HEIGHT
+        ))
+        .size(20))
             .width(Length::Fill)
             .height(Length::Fill)
             .center_x(Length::Fill)
@@ -80,7 +92,7 @@ impl App {
     }
 }
 
-fn menu_button(label: &'static str) -> Element<Message> {
+fn menu_button(label: &'static str) -> Element<'static, Message> {
     button(text(label).size(13))
         .on_press(Message::MenuAction(label))
         .padding([4, 8])
