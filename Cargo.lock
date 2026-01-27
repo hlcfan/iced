@@ -1255,6 +1255,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "customized_title_bar"
+version = "0.1.0"
+dependencies = [
+ "iced",
+]
+
+[[package]]
 name = "data-encoding"
 version = "2.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3224,13 +3231,6 @@ dependencies = [
  "float_next_after",
  "lyon_path",
  "num-traits",
-]
-
-[[package]]
-name = "macos_traffic_lights"
-version = "0.1.0"
-dependencies = [
- "iced",
 ]
 
 [[package]]
