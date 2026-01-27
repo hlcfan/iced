@@ -1,7 +1,12 @@
 [package]
 name = "macos_traffic_lights"
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
+publish = false
 
 [dependencies]
-iced = { path = "../../", features = ["debug", "tokio"] }
+iced.workspace = true
+iced.features = ["tokio", "debug"]
+
+# tokio.workspace = true
+# tokio.features = ["fs"]
