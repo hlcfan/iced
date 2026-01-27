@@ -310,7 +310,8 @@ where
                                 let target = settings.platform_specific.target.clone();
 
                                 #[cfg(target_os = "macos")]
-                                let traffic_light_offset = settings.platform_specific.traffic_light_offset;
+                                let traffic_light_offset =
+                                    settings.platform_specific.traffic_light_offset;
 
                                 let window_attributes = conversion::window_attributes(
                                     settings,
@@ -1028,6 +1029,12 @@ async fn run_instance<P>(
 
                                     runtime
                                         .broadcast(subscription::Event::SystemThemeChanged(mode));
+                                }
+                            }
+                            #[cfg(target_os = "macos")]
+                            winit::event::WindowEvent::Occluded(false) => {
+                                if let Some(offset) = window.traffic_light_offset {
+                                    macos::position_traffic_lights(&window.raw, offset);
                                 }
                             }
                             _ => {}
